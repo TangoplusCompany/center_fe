@@ -122,7 +122,7 @@ const MeasureIntroPart = ({
 
               <div className="flex-[1] bg-white dark:bg-sub800 flex items-center justify-center">
                 {isActive && (
-                  <div className="text-xs leading-none text-sub800 dark:text-sub100">{safeRange + 1}{t('rom_stage')}</div>
+                  <div className="text-xs leading-none text-sub800 dark:text-sub100">{safeRange}{t('rom_stage')}</div>
                 )}
               </div>
             </div>

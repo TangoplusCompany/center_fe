@@ -34,10 +34,12 @@ export default function ResultPage() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isStoreInitialized, setIsStoreInitialized] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
+  const [aiExerciseOpen, setAiExerciseOpen] = useState(false);
 
   // 💡 [추가] URL의 ?subTab= 변경을 감지하여 currentTab 상태 동기화
   useEffect(() => {
     const subTabParam = searchParams.get("subTab") as viewType;
+    setAiExerciseOpen(false);
     if (subTabParam) {
       setCurrentTab(subTabParam);
       setComparePair([undefined, undefined]);
@@ -47,7 +49,8 @@ export default function ResultPage() {
     }
   }, [searchParams]);
   const handleTabClick = (tabKey: viewType) => {
-    // 1. 탭을 누르면 무조건 comparePair 초기화
+    // 1. 탭을 누르면 무조건 comparePair 및 AI 운동 추천 상태 초기화
+    setAiExerciseOpen(false);
     setComparePair([undefined, undefined]);
     setCompareType(undefined);
     setCurrentTab(tabKey);
@@ -161,6 +164,8 @@ export default function ResultPage() {
           compareType={compareType}
           setCompareType={setCompareType}
           isMyPage={true}
+          aiExerciseOpen={aiExerciseOpen}
+          setAiExerciseOpen={setAiExerciseOpen}
         />
         <ResultPageQrDialog
           isOpen={isQrOpen}

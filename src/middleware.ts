@@ -4,6 +4,26 @@ import { NextRequest, NextResponse } from "next/server";
 const locales = ["ko", "en"];
 const defaultLocale = "ko";
 
+async function checkMaintenanceStatus(): Promise<boolean> {
+  // 테스트용 더미 값 (true로 바꾸면 모든 경로가 /pause로 이동)
+  return false;
+  /* 추후 실제 API 연동 시 예시
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/system/maintenance`, {
+      cache: "no-store", // 매번 최신 상태 확인 (트래픽 많으면 next: { revalidate: 10 })
+      signal: AbortSignal.timeout(2000), // API 지연 시 페이지 전체가 멈추지 않도록 2초 타임아웃
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return Boolean(data?.data?.is_maintenance);
+  } catch {
+    // 상태 조회 API 자체가 죽었을 때 정책에 따라 false(통과) 또는 true(점검화면) 선택
+    return false;
+  }
+  */
+}
+
+
 // next-intl 기본 라우팅 핸들러
 const handleI18nRouting = createMiddleware({
   locales,
@@ -32,9 +52,10 @@ const publicPathnames = [
   "/register",
   "/subRegister",
   "/delegation",
+  "/pause",
 ];
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const host = request.headers.get("host") || "";
   const { pathname } = request.nextUrl;
 
@@ -46,6 +67,23 @@ export function middleware(request: NextRequest) {
   const isFirstVisit = !savedLocale;
   const currentLocale = savedLocale || getBrowserLocale(request);
 
+  const isMaintenance = await checkMaintenanceStatus();
+  const isPausePage = pathname === "/pause";
+
+  if (isMaintenance && !isPausePage) {
+    const pauseUrl = new URL("/pause", request.url);
+    const response = NextResponse.redirect(pauseUrl);
+    if (isFirstVisit) {
+      response.cookies.set("NEXT_LOCALE", currentLocale, {
+        path: "/"
+      })
+    }
+    return response;
+  }
+  if (!isMaintenance && isPausePage) {
+    const homeUrl = new URL("/", request.url);
+    return NextResponse.redirect(homeUrl);
+  }
   // ==========================================
   // 1) my 도메인 루트 접근 시 -> /[locale]/result-page로 rewrite
   // ==========================================
