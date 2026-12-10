@@ -1,14 +1,11 @@
 import axios, { AxiosError } from "axios";
 import { customUnAuthAxios } from "@/lib/axios";
-import { IResponseDefault } from "@/types/default";
 import {
-  ILoginData,
   ILoginTempJwtResponse,
   IAdminLoginNewResponse,
   IAdminLoginNewErrorResponse,
 } from "@/types/manager";
 
-type ILoginResponse = { data: ILoginData } & IResponseDefault;
 type TranslateFn = (key: string, values?: Record<string, unknown>) => string;
 /**
  * 관리자 로그인 에러 클래스 (auth/login-new 실패 시)
@@ -61,28 +58,7 @@ export class AdminLoginError extends Error {
  * @param email 이메일
  * @param password 비밀번호
  * @returns 로그인 응답
- */
-export const postLogin = async ({
-  email,
-  password,
-}: {
-  email: string;
-  password: string;
-}) => {
-  const { data } = await customUnAuthAxios.post<ILoginResponse>(
-    "/auth/login",
-    {
-      email,
-      password,
-    },
-    {
-      withCredentials: true,
-    },
-  );
-  return data.data;
-};
 
-/**
  * 2차 인증용 1단계 로그인 API - /auth/login-new 호출
  * 성공 시 data.temp_token을 2차 인증용 임시 JWT로 사용
  * @throws {AdminLoginError} 로그인 실패 시 (401 남은 시도 / 403 계정 잠김)

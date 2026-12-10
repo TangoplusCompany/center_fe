@@ -30,6 +30,8 @@ const UserDetail = ({
   compareType,
   setCompareType,
   isMyPage = false,
+  aiExerciseOpen: externalAiExerciseOpen,
+  setAiExerciseOpen: externalSetAiExerciseOpen,
 }: {
   userUUID: string;
   userSn: number;
@@ -40,6 +42,8 @@ const UserDetail = ({
   compareType: MeasureType | undefined;
   setCompareType: (ct: MeasureType) => void;
   isMyPage?: boolean;
+  aiExerciseOpen?: boolean;
+  setAiExerciseOpen?: React.Dispatch<React.SetStateAction<boolean>>;
 }) => {
   const t = useTranslations("Index");
   const [measureSn, setMeasureSn] = useState<number>();
@@ -47,7 +51,9 @@ const UserDetail = ({
   const [isListClick, setIsListClick] = useState(false); 
 
   const [isDatePickerOpen, setIsDatePickerOpen] = React.useState(false);
-  const [aiExerciseOpen, setAiExerciseOpen] = React.useState(false);
+  const [internalAiExerciseOpen, setInternalAiExerciseOpen] = React.useState(false);
+  const aiExerciseOpen = externalAiExerciseOpen ?? internalAiExerciseOpen;
+  const setAiExerciseOpen = externalSetAiExerciseOpen ?? setInternalAiExerciseOpen;
   const [isCompareDialogOpen, setIsCompareDialogOpen] = React.useState(false);
   const [activeSlot, setActiveSlot] = React.useState<CompareSlot>(0);
   type DialogPaginationType = ComponentProps<typeof MeasurePickerDialog>["pagination"];
@@ -166,6 +172,11 @@ const UserDetail = ({
     setIsCompareDialogOpen(true);
   };
 
+  // 탭이 변경되면 AI 운동 추천 화면 닫기
+  useEffect(() => {
+    setAiExerciseOpen(false);
+  }, [currentTab, setAiExerciseOpen]);
+
   const initCompare = comparePair[0] !== undefined || comparePair[1] !== undefined;
   return (
     <div className="w-full h-full flex flex-col gap-4 lg:gap-4">
@@ -218,7 +229,7 @@ const UserDetail = ({
             />
         </div>
       )}
-      {currentTab === "dashboard" && (
+      {!aiExerciseOpen && currentTab === "dashboard" && (
         <CenterUserDashboardContainer
           userSn={userSn}
           isMyPage={isMyPage} 
@@ -226,7 +237,7 @@ const UserDetail = ({
           />
       )}
 
-      {currentTab === "history" && (
+      {!aiExerciseOpen && currentTab === "history" && (
         <>
           {initCompare ? (
             <CompareContainer
@@ -269,7 +280,7 @@ const UserDetail = ({
         pagination={dialogPagination as DialogPaginationType}
       />
 
-      {currentTab === "userInfo" && 
+      {!aiExerciseOpen && currentTab === "userInfo" && 
         <CenterUserInformation 
           userSn={userSn} 
           isMyPage={isMyPage} />
