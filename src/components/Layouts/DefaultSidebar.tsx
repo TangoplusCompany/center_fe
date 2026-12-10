@@ -64,7 +64,6 @@ export default function DefaultSidebar() {
   const menuItemRefs = React.useRef<(HTMLLIElement | null)[]>([]);
   const { state, openMobile, setOpenMobile } = useSidebar();
   const isMobile = useIsMobile();
-
   const handleLogout = () => {
     logoutMutation.mutate();
   };

@@ -243,7 +243,7 @@ const MeasureDetail = ({
 
         {['frontTotal', 'sideTotal', 'backTotal'].includes(activeBasicTab) && (
           <Button 
-            className="px-6 sm:w-auto" 
+            className="px-6 sm:w-auto"
             variant="sub"
             disabled={isPrinting}
             onClick={() => {
