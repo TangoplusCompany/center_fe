@@ -65,6 +65,7 @@ const UserDetail = ({
   const from = query.from;
   const to = query.to;
 
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
   // 2. API 데이터 패칭 훅
   const { data: dateChangeMeasureList } = useMeasureListForDetail({
     user_sn: userSn,
@@ -74,7 +75,8 @@ const UserDetail = ({
 
   const {
     data: userMeasureList,
-    isLoading: isListLoading
+    isLoading: isListLoading,
+    refetch
   } = useGetUserMeasureList<IUserMeasureList>({
     page,
     limit,
@@ -150,6 +152,29 @@ const UserDetail = ({
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentTab, dateChangeMeasureList, isListClick, measureSn]); 
+
+  // 측정 삭제 등으로 리스트가 비거나 현재 선택된 measureSn이 사라진 경우 동기화
+  useEffect(() => {
+    const list = userMeasureList?.measurement_list;
+    if (!list) return;
+
+    if (list.length === 0) {
+      setMeasureSn(undefined);
+      return;
+    }
+
+    if (measureSn && !list.some((m) => m.measure_sn === measureSn)) {
+      const nextValid = list.find(
+        (m) =>
+          m.has_basic === 1 ||
+          m.has_rom === 1 ||
+          m.has_bia === 1 ||
+          m.has_gait === 1 ||
+          m.has_moire === 1
+      );
+      setMeasureSn(nextValid?.measure_sn);
+    }
+  }, [userMeasureList, measureSn]);
 
   // 4. 핸들러 함수들
   const handleSortChange = (value: string) => {
@@ -259,6 +284,9 @@ const UserDetail = ({
               setCompareType={ setCompareType }
               setCurrentTab={ setCurrentTab }
               selectCompareSn={selectCompareSn}
+              onRefetch={refetch}
+              isDeleteMode={isDeleteMode}
+              setIsDeleteMode={setIsDeleteMode}
               isMyPage={isMyPage}
               isListLoading={isListLoading}
             />

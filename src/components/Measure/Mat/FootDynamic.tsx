@@ -15,6 +15,8 @@ const FootDynamic = ({
 
 ) => {
   const t = useTranslations("Index");
+  const formatPressure = (value?: number) =>
+    typeof value === "number" && Number.isFinite(value) ? value : 0;
   const baseUrl = process.env.NEXT_PUBLIC_FILE_URL || '';
     const footImageUrl = `${baseUrl}/${footFileName}`;
     const [processedFootSrc, setProcessedFootSrc] = useState<string>("");
@@ -50,22 +52,22 @@ const FootDynamic = ({
 
       {/* 상단 */}
       <span className="absolute top-1 left-1/2 -translate-x-1/2 text-sub400 text-sm font-semibold">
-        {matOhs.topPressure}%
+        {formatPressure(matOhs?.topPressure)}%
       </span>
 
       {/* 좌측 */}
       <span className="absolute top-1/2 left-1 -translate-y-1/2 text-sub400 text-sm font-semibold">
-        {matOhs.leftPressure}%
+        {formatPressure(matOhs?.leftPressure)}%
       </span>
 
       {/* 우측 */}
       <span className="absolute top-1/2 right-1 -translate-y-1/2 text-sub400 text-sm font-semibold">
-        {matOhs.rightPressure}%
+        {formatPressure(matOhs?.rightPressure)}%
       </span>
 
       {/* 하단 */}
       <span className="absolute bottom-1 left-1/2 -translate-x-1/2 text-sub400 text-sm font-semibold">
-        {matOhs.bottomPressure}%
+        {formatPressure(matOhs?.bottomPressure)}%
       </span>
     </div>
   );

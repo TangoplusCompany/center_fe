@@ -18,6 +18,8 @@ const FootStatic = ({
   // 또는 환경변수에서 가져오기
   const t = useTranslations("Index");
   const percentText = footStaticType === 0 ? "text-sub400" : "text-white"
+  const formatPressure = (value?: number) =>
+    typeof value === "number" && Number.isFinite(value) ? value : 0;
   const baseUrl = process.env.NEXT_PUBLIC_FILE_URL || '';
   const imageUrl = `${baseUrl}/${fileName}`;
   const [processedImageSrc, setProcessedImageSrc] = useState<string>("");
@@ -48,22 +50,22 @@ const FootStatic = ({
 
         {/* 상단 */}
         <span className={`absolute top-1 left-1/2 -translate-x-1/2 ${percentText} text-sm font-semibold`}>
-          {matStatics.topPressure}%
+          {formatPressure(matStatics?.topPressure)}%
         </span>
 
         {/* 좌측 */}
         <span className={`absolute top-1/2 left-1 -translate-y-1/2 ${percentText} text-sm font-semibold`}>
-          {matStatics.leftPressure}%
+          {formatPressure(matStatics?.leftPressure)}%
         </span>
 
         {/* 우측 */}
         <span className={`absolute top-1/2 right-1 -translate-y-1/2 ${percentText} text-sm font-semibold`}>
-          {matStatics.rightPressure}%
+          {formatPressure(matStatics?.rightPressure)}%
         </span>
 
         {/* 하단 */}
         <span className={`absolute bottom-1 left-1/2 -translate-x-1/2 ${percentText} text-sm font-semibold`}>
-          {matStatics.bottomPressure}%
+          {formatPressure(matStatics?.bottomPressure)}%
         </span>
       </div>
     );

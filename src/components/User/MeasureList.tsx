@@ -23,6 +23,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { viewType } from "./Detail";
 import { useLocale, useTranslations } from "next-intl";
 import { MeasureType } from "@/types/measure";
+import { useDeleteMeasurement } from "@/hooks/api/measure/useDeleteMeasurement";
+import { Trash2 } from "lucide-react";
 
 export const getFirstAvailableMeasureType = (item?: IUserMeasureListItem): MeasureType | undefined => {
   if (!item) return undefined;
@@ -45,6 +47,8 @@ export const CenterUserMeasureList = ({
   setCurrentTab,
   selectCompareSn,
   setCompareType,
+  onRefetch,
+  isDeleteMode = false,
   isMyPage,
 }: {
   measures: IUserMeasureListItem[];
@@ -53,6 +57,8 @@ export const CenterUserMeasureList = ({
   setCurrentTab?: (tab: viewType) => void;
   selectCompareSn?: (sn: number, slot: CompareSlot) => void;
   setCompareType: (ct: MeasureType) => void;
+  onRefetch: () => void;
+  isDeleteMode?: boolean;
   isMyPage: boolean;
 }) => {
   const router = useRouter();
@@ -63,6 +69,8 @@ export const CenterUserMeasureList = ({
   const [isNoticeOpen, setIsNoticeOpen] = useState(false);
   const [pendingCompare, setPendingCompare] = useState<{ sn: number; type: MeasureType } | null>(null);
 
+  const [deleteTarget, setDeleteTarget] = useState<IUserMeasureListItem | null>(null);
+  
   const getMeasureTypeText = (measureItem: IUserMeasureListItem): string => {
     const labels: string[] = [];
     if (measureItem.has_basic === 1) labels.push(t('m_basic'));
@@ -89,6 +97,25 @@ export const CenterUserMeasureList = ({
     }
   };
 
+  const deleteMeasurementMutation = useDeleteMeasurement(
+    () => {
+      onRefetch?.();
+    },
+    t
+  )
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    deleteMeasurementMutation.mutate(
+      { measure_sn : deleteTarget.measure_sn },
+      {
+        onSuccess: () => {
+          setDeleteTarget(null);
+        }
+      }
+    )
+  }
+
   return (
     <div className="w-full table table-fixed min-w-0">
       <div className="w-full overflow-x-auto">
@@ -102,7 +129,17 @@ export const CenterUserMeasureList = ({
           </TableHeader>
 
           <TableBody>
-            {measures.map((measure) => {
+            {measures.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="py-16 text-center text-sm sm:text-base text-sub600 dark:text-sub300"
+                >
+                  {t("measure_empty_list")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              measures.map((measure) => {
               const sn = measure.measure_sn;
               const measureTypeText = getMeasureTypeText(measure);
               const isWrongMeasure = measure?.isWrongMeasure === 1;
@@ -192,10 +229,25 @@ export const CenterUserMeasureList = ({
                         <span className="text-xs sm:text-sm">{t("m_history_compare")}</span>
                       </button>
                     )}
+                    {!isMyPage && isDeleteMode && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteTarget(measure);
+                        }}
+                        className="flex items-center gap-1 justify-center cursor-pointer text-red-500 hover:text-red-600 transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span className="text-xs sm:text-sm font-medium">
+                          {t("measure_delete_btn")}
+                        </span>
+                      </button>
+                    )}
                   </TableCell>
                 </TableRow>
               );
-            })}
+            }))}
           </TableBody>
         </Table>
       </div>
@@ -223,6 +275,44 @@ export const CenterUserMeasureList = ({
               }}
             >
               {t("btn_confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleteMeasurementMutation.isPending) {
+            setDeleteTarget(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[360px]">
+          <DialogHeader>
+            <DialogTitle>{t("measure_delete_title")}</DialogTitle>
+            <DialogDescription className="pt-2">
+              {t("measure_delete_confirm")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleteMeasurementMutation.isPending}
+            >
+              {t("btn_cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={deleteMeasurementMutation.isPending}
+            >
+              {deleteMeasurementMutation.isPending
+                ? t("measure_deleting")
+                : t("measure_delete_btn")}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,4 +1,5 @@
 import { customAxios, customUserAxios } from "@/lib/axios";
+import axios from "axios";
 
 export interface IGetUserMeasureListParams {
   page: string | number;
@@ -60,9 +61,23 @@ export const getUserMeasureList = async <T = unknown>({
     if (sort) params.sort = sort;
   }
 
-  const response = await axiosInstance.get(apiPath, {
-    params,
-  });
-  return response.data.data;
+  try {
+    const response = await axiosInstance.get(apiPath, {
+      params,
+    });
+    return response.data.data;
+  } catch (error) {
+    // 측정 기록이 없을 때 서버가 403을 반환하는 경우 빈 리스트로 처리
+    if (axios.isAxiosError(error) && error.response?.status === 403) {
+      return {
+        measurement_list: [],
+        total: 0,
+        current_page: Number(page) || 1,
+        total_pages: 1,
+        limit: Number(limit) || 20,
+      } as unknown as T;
+    }
+    throw error;
+  }
 };
 
