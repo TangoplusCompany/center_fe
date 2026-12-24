@@ -9,13 +9,23 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { FileText } from "lucide-react";
+import { FileText, Trash2 } from "lucide-react";
 import { phoneFiltering, phoneHyphen } from "@/utils/regexFiltering";
 import { formatDate } from "@/utils/formatDate";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { actionMeasureEncrypt } from "@/app/actions/getCrypto";
 import { useLocale, useTranslations } from "next-intl";
+import { useDeleteMeasurement } from "@/hooks/api/measure/useDeleteMeasurement";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 
 export const MeasureDummyList = ({ limit }: { limit: number }) => {
   const t = useTranslations("Index");
@@ -68,13 +78,37 @@ export const MeasureDummyList = ({ limit }: { limit: number }) => {
 
 export const MeasureList = ({
   measurements,
+  isDeleteMode = false,
+  onRefetch,
 }: {
   measurements: IMeasureList[];
+  isDeleteMode?: boolean;
+  onRefetch?: () => void;
 }) => {
   const [list, setList] = useState<IMeasureList[]>(measurements);
+  const [deleteTarget, setDeleteTarget] = useState<IMeasureList | null>(null);
   const t = useTranslations("Index");
   const locale = useLocale();
   const router = useRouter();
+
+  const deleteMeasurementMutation = useDeleteMeasurement(
+    () => {
+      onRefetch?.();
+    },
+    t
+  );
+
+  const handleConfirmDelete = () => {
+    if (!deleteTarget) return;
+    deleteMeasurementMutation.mutate(
+      { measure_sn: deleteTarget.measure_sn },
+      {
+        onSuccess: () => {
+          setDeleteTarget(null);
+        },
+      }
+    );
+  };
 
   useEffect(() => {
     setList(measurements);
@@ -141,7 +175,17 @@ export const MeasureList = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {list.map((measurement, index) => {
+            {list.length === 0 ? (
+              <TableRow>
+                <TableCell
+                  colSpan={6}
+                  className="py-16 text-center text-sm sm:text-base text-sub600 dark:text-sub300"
+                >
+                  {t("measure_empty_list")}
+                </TableCell>
+              </TableRow>
+            ) : (
+              list.map((measurement, index) => {
 
               return (
                 <TableRow
@@ -180,10 +224,9 @@ export const MeasureList = ({
                     </div>
                   </TableCell>
 
-                  {/* 끄트머리 영역: 오류 뱃지 + 상세보기 버튼 */}
+                  {/* 끄트머리 영역: 상세보기 버튼 + (삭제 모드 ON 시) 삭제하기 버튼 */}
                   <TableCell className="text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-2.5">
-
                       <button
                         type="button"
                         onClick={(e) => {
@@ -205,14 +248,69 @@ export const MeasureList = ({
                         <FileText className="w-4 h-4" />
                         <span className="text-xs sm:text-sm">{t("user_col_detail")}</span>
                       </button>
+
+                      {isDeleteMode && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(measurement);
+                          }}
+                          className="flex items-center gap-1 justify-end cursor-pointer text-red-500 hover:text-red-600 transition-colors"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span className="text-xs sm:text-sm font-medium">
+                            {t("measure_delete_btn")}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
               );
-            })}
+            }))}
           </TableBody>
         </Table>
       </div>
+
+      {/* 측정 삭제 확인 다이얼로그 */}
+      <Dialog
+        open={!!deleteTarget}
+        onOpenChange={(open) => {
+          if (!open && !deleteMeasurementMutation.isPending) {
+            setDeleteTarget(null);
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-[360px]">
+          <DialogHeader>
+            <DialogTitle>{t("measure_delete_title")}</DialogTitle>
+            <DialogDescription className="pt-2">
+              {t("measure_delete_confirm")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleteMeasurementMutation.isPending}
+            >
+              {t("btn_cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={handleConfirmDelete}
+              disabled={deleteMeasurementMutation.isPending}
+            >
+              {deleteMeasurementMutation.isPending
+                ? t("measure_deleting")
+                : t("measure_delete_btn")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

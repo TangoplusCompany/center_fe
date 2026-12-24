@@ -1035,6 +1035,13 @@
     "alert_device_token_invalid": "유효하지 않은 기기 인증 토큰입니다. 시리얼 넘버 확인 후 다시 시도해주세요.",
     "alert_register_missing_fields": "필수 항목이 누락되었거나 입력 형식이 올바르지 않습니다.",
     "alert_register_already_registered": "이미 등록된 계정입니다.",
-    "alert_email_token_invalid": "유효하지 않은 이메일 인증 토큰입니다. 이메일 인증부터 다시 진행해주세요."
+    "alert_email_token_invalid": "유효하지 않은 이메일 인증 토큰입니다. 이메일 인증부터 다시 진행해주세요.",
+    "hook_delete_measurement": "측정을 정상적으로 제거했습니다.",
+    "measure_delete_mode": "삭제 모드",
+    "measure_delete_btn": "삭제하기",
+    "measure_delete_title": "측정 삭제",
+    "measure_delete_confirm": "정말 삭제하시겠습니까? 삭제 후에는 되돌릴 수 없습니다.",
+    "measure_deleting": "삭제 중...",
+    "measure_empty_list": "측정 기록이 없습니다."
   }
 }

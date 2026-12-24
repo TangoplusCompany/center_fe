@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import CustomPagination from "@/components/common/Pagination";
 import DataError from "@/components/Util/DataError";
 import { useMeasureList } from "@/hooks/api/measure/useMeasureList";
@@ -13,6 +13,7 @@ import { useQueryParams } from "@/hooks/utils/useQueryParams";
 import { Skeleton } from "../ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { useTranslations } from "next-intl";
+import { useAuthStoreOptional } from "@/providers/AuthProvider";
 
 const MeasureListContainer = ({
   handleTotalItems,
@@ -22,15 +23,20 @@ const MeasureListContainer = ({
   searchValue: string;
 }) => {
   const t = useTranslations("Index");
+  const adminRole = useAuthStoreOptional((state) => state.adminRole, 0);
+  const isMainAdmin = Number(adminRole) === 1;
   const { query } = useQueryParams();
   const deviceSn = query.device_sn || "0";
   const page = parseInt(query.page || "1");
   const limit = parseInt(query.limit || "20");
 
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
+
   const {
     data: measureResponse,
     isLoading,
     isError,
+    refetch,
   } = useMeasureList<IMeasureData>({
     page,
     limit,
@@ -85,13 +91,43 @@ const MeasureListContainer = ({
   }
   return (
     <>
-      <MeasureList measurements={measureResponse.measurements} />
+      <MeasureList
+        measurements={measureResponse.measurements}
+        isDeleteMode={isMainAdmin && isDeleteMode}
+        onRefetch={refetch}
+      />
       <CustomPagination
         total={measureResponse.total}
         page={measureResponse.page}
         last_page={measureResponse.last_page}
         limit={measureResponse.limit}
       />
+      {/* 페이지네이션 아래 우측 하단: 삭제 모드 ON/OFF 토글 (주관리자 전용) */}
+      {isMainAdmin && (
+        <div className="w-full flex justify-end mt-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs sm:text-sm text-sub600 dark:text-sub300 select-none">
+              {t("measure_delete_mode")}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isDeleteMode}
+              aria-label={t("measure_delete_mode")}
+              onClick={() => setIsDeleteMode((prev) => !prev)}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 ${
+                isDeleteMode ? "bg-red-500" : "bg-sub300 dark:bg-sub600"
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                  isDeleteMode ? "translate-x-4" : "translate-x-0.5"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 };

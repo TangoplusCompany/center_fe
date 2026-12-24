@@ -10,12 +10,12 @@ import { getRiskString } from "@/utils/getRiskString";
 type MeasureSummaryGraphProps = 
   | {
       dCase: 0 | 1;
-      data: UpperAndLowerMeasureHistory[];
+      data?: UpperAndLowerMeasureHistory[];
       legendClick: (sn: number) => void;
     }
   | {
       dCase: 2;
-      data: FootPressureHistory[];
+      data?: FootPressureHistory[];
       legendClick: (sn: number) => void;
     };
 const MeasureSummaryGraph = ({
@@ -25,7 +25,11 @@ const MeasureSummaryGraph = ({
 }: MeasureSummaryGraphProps) => {
   const t = useTranslations("Index");
   const locale = useLocale();
-  const { chartConfig } = useMeasureSummaryChartConfig(data);
+  const safeData = React.useMemo(
+    () => (Array.isArray(data) ? data : []),
+    [data]
+  );
+  const { chartConfig } = useMeasureSummaryChartConfig(safeData);
 
   // 데이터 포인트 클릭 핸들러
   const handleAreaClick = (
@@ -43,7 +47,7 @@ const MeasureSummaryGraph = ({
     return risk * 3 + range;
   };
   const processedData = React.useMemo(() => {
-    const mapped = data.map(item => {
+    const mapped = safeData.map(item => {
       let upperScore = 0;
       let lowerScore = 0;
       let footScore = 0;
@@ -81,7 +85,7 @@ const MeasureSummaryGraph = ({
     return mapped.sort((a, b) => {
       return new Date(a.measure_date).getTime() - new Date(b.measure_date).getTime();
     });
-  }, [data, dCase]);
+  }, [safeData, dCase]);
 
   const yAxisTicks = [1, 4, 7];
 
@@ -123,6 +127,11 @@ const MeasureSummaryGraph = ({
         </div>
       </CardHeader>
       <CardContent className="p-4">
+        {processedData.length === 0 ? (
+          <div className="flex h-[256px] w-full items-center justify-center text-sm sm:text-base text-sub600 dark:text-sub300">
+            {t("measure_empty_list")}
+          </div>
+        ) : (
         <ChartContainer
           config={chartConfig}
           className="aspect-auto h-[256px] w-full"
@@ -251,6 +260,7 @@ const MeasureSummaryGraph = ({
             )}
           </AreaChart>
         </ChartContainer>
+        )}
       </CardContent>
     </Card>
   );
