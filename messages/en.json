@@ -1035,6 +1035,13 @@
     "alert_device_token_invalid": "Invalid device verification token. Please check the serial number and try again.",
     "alert_register_missing_fields": "Required fields are missing or the format is invalid.",
     "alert_register_already_registered": "This account is already registered.",
-    "alert_email_token_invalid": "Invalid email verification token. Please restart email verification."
+    "alert_email_token_invalid": "Invalid email verification token. Please restart email verification.",
+    "hook_delete_measurement": "Measurement Successfully deleted.",
+    "measure_delete_mode": "Delete Mode",
+    "measure_delete_btn": "Delete",
+    "measure_delete_title": "Delete Measurement",
+    "measure_delete_confirm": "Are you sure you want to delete this?",
+    "measure_deleting": "Deleting...",
+    "measure_empty_list": "No measurement records found."
   }
 }
